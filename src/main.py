@@ -3,7 +3,7 @@ from src.routers.chat import router as chat_router
 
 app = FastAPI(
     title="Laptop Advisor RAG API",
-    description="Hệ thống chatbot tư vấn Laptop chuẩn chỉ của CellphoneS sử dụng Vector DB (Qdrant).",
+    description="Hệ thống chatbot tư vấn Laptop chuẩn chỉ của Lap24 sử dụng Vector DB (Qdrant).",
     version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc"

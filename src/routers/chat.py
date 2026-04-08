@@ -10,9 +10,9 @@ async def chat_endpoint(request: QueryRequest):
         raise HTTPException(status_code=400, detail="Câu hỏi không được để trống.")
     
     try:
-        # Function advise_laptop will handle the entire process of embedding, searching, and generating response
-        response_text = advise_laptop(request.query)
-        return QueryResponse(response=response_text)
+        # Function advise_laptop returns a structured payload for frontend rendering
+        response_data = advise_laptop(request.query)
+        return QueryResponse(**response_data)
     except ValueError as ve:
         raise HTTPException(status_code=500, detail=str(ve))
     except Exception as e:

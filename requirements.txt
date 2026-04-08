@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 pydantic
+google-generativeai
 llama-index
 llama-index-core
 llama-index-llms-gemini
@@ -8,3 +9,7 @@ llama-index-embeddings-huggingface
 python-dotenv
 qdrant-client
 llama-index-vector-stores-qdrant
+sqlalchemy
+pandas
+openpyxl
+requests
