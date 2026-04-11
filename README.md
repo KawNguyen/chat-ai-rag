@@ -1,41 +1,40 @@
 # Chat AI RAG - Laptop Advisor API
 
-API tu van laptop su dung RAG voi Qdrant + Gemini, tra ve payload co cau truc de frontend hien thi danh sach goi y.
+API tư vấn laptop dùng FastAPI + Gemini + Qdrant theo mô hình RAG.
+Hiện tại endpoint chat trả về nội dung tư vấn dạng text trong trường `assistant_message`.
 
-## 1. Chuc nang chinh
+## 1. Tổng quan chức năng
 
-- Nhan cau hoi nguoi dung qua endpoint `/chat/`.
-- Tao embedding cho query bang Gemini (`models/gemini-embedding-001`).
-- Tim san pham gan nghia trong Qdrant collection `laptops`.
-- Loc theo ngan sach (neu nguoi dung de cap trong cau hoi).
-- Goi Gemini (`models/gemini-3-flash-preview`) de tao loi tu van.
-- Tra ve payload JSON co `summary`, `recommendations`, `assistant_message`.
+- Nhận câu hỏi từ người dùng qua `POST /chat/`.
+- Tạo embedding query bằng Gemini (`models/gemini-embedding-001`, 768 chiều).
+- Tìm sản phẩm tương đồng trong Qdrant collection `laptops`.
+- Lọc kết quả theo ngữ cảnh thực tế:
+  - Ngân sách (kể cả vượt tối đa 2.000.000đ).
+  - Nhu cầu gaming (ưu tiên card rời).
+  - Nhu cầu AI/training (bắt buộc NVIDIA).
+  - Thương hiệu nếu người dùng có nêu rõ.
+- Ghép context + guideline nội bộ để gọi Gemini sinh câu trả lời.
 
-## 2. Thu vien su dung
+## 2. Stack và dependencies
 
-Danh sach duoc khai bao trong `requirements.txt`:
+Các thư viện chính trong `requirements.txt`:
 
-- `fastapi`: Web framework cho API.
-- `uvicorn`: ASGI server de chay FastAPI.
-- `pydantic`: Validate request/response schema.
-- `google-generativeai`: Goi Gemini LLM va embedding.
-- `qdrant-client`: Ket noi va truy van Vector DB Qdrant.
-- `python-dotenv`: Nap bien moi truong tu file `.env`.
-- `sqlalchemy`: Ket noi va thao tac PostgreSQL.
-- `pandas`: Doc/xu ly du lieu bang va Excel.
-- `openpyxl`: Engine doc/ghi file `.xlsx` cho pandas.
-- `requests`: Crawl du lieu san pham tu website.
+- `fastapi`, `uvicorn`: dựng và chạy API.
+- `pydantic`: định nghĩa schema request/response.
+- `google-generativeai`: gọi Gemini (embedding + generation).
+- `qdrant-client`: truy vấn vector database Qdrant.
+- `python-dotenv`: nạp biến môi trường từ `.env`.
+- `sqlalchemy`, `pandas`, `openpyxl`, `requests`: đang có trong môi trường dự án để phục vụ các nhu cầu dữ liệu mở rộng.
 
-## 3. Yeu cau he thong
+## 3. Yêu cầu hệ thống
 
-- Python 3.10+ (khuyen nghi 3.11).
-- Qdrant Cloud hoac Qdrant server.
-- PostgreSQL (vd: Neon).
-- Google AI API key (Gemini).
+- Python 3.10+ (khuyến nghị 3.11).
+- Qdrant (Cloud hoặc self-host).
+- Google AI API key hợp lệ.
 
-## 4. Cai dat nhanh
+## 4. Cài đặt nhanh
 
-### Buoc 1: Tao virtual environment
+### Bước 1: Tạo virtual environment
 
 Windows (PowerShell):
 
@@ -51,15 +50,15 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-### Buoc 2: Cai dependencies
+### Bước 2: Cài dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Buoc 3: Tao file `.env`
+### Bước 3: Tạo file `.env`
 
-Copy tu `.env.example` va dien gia tri that:
+Tạo file `.env` (có thể copy từ `.env.example`) với nội dung:
 
 ```env
 GOOGLE_API_KEY="your_google_api_key"
@@ -68,203 +67,111 @@ QDRANT_API_KEY="your_qdrant_api_key"
 DB_URL="postgresql://user:password@host:port/database"
 ```
 
-## 5. Chuan bi du lieu (pipeline)
+Ghi chú:
 
-Project co 3 script ETL:
+- `DB_URL` hiện có trong cấu hình nhưng chưa được dùng trực tiếp trong luồng API chat.
 
-1. Crawl laptop va tao file excel:
-
-```bash
-python data.py
-```
-
-Ket qua: tao file `data/Laptop_GearVN_Dataset.xlsx`.
-
-2. Import du lieu excel vao PostgreSQL:
-
-```bash
-python import_to_db.py
-```
-
-3. Vector hoa va import du lieu len Qdrant:
-
-```bash
-python import_to_qdrant.py
-```
-
-Luu y:
-
-- `import_to_db.py` dang `drop_all` + `create_all` (reset bang) moi lan chay.
-- Qdrant collection mac dinh la `laptops` voi vector size 768.
-
-## 6. Chay API
+## 5. Chạy API
 
 ```bash
 uvicorn src.main:app --reload
 ```
 
-Sau khi chay:
+Sau khi chạy:
 
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - ReDoc: `http://127.0.0.1:8000/redoc`
-- Health/root: `GET http://127.0.0.1:8000/`
+- Root health: `GET http://127.0.0.1:8000/`
 
-## 7. API su dung
+## 6. API contract hiện tại
 
-### Endpoint chat
+### `POST /chat/`
 
-- Method: `POST`
-- URL: `/chat/`
-- Body:
+Request body:
 
 ```json
 {
-  "query": "Toi hoc AI, ngan sach 25 trieu, can may co GPU manh"
+  "query": "Mình cần laptop học AI tầm 25 triệu"
 }
 ```
 
-### Mau response
+Response thành công (`200`):
 
 ```json
 {
-  "summary": "Goi y may phu hop theo nhu cau va ngan sach 25.000.000đ.",
-  "recommendations": [
-    {
-      "rank": 1,
-      "name": "Laptop XYZ",
-      "brand": "ASUS",
-      "generation": "Intel the he 13",
-      "cpu": "Intel Core i7-13620H",
-      "gpu": "RTX 4060",
-      "ram": "16GB",
-      "ssd": "512GB SSD",
-      "screen": "15.6 INCHES",
-      "price": "24.990.000đ",
-      "link": "https://...",
-      "usage": "Lap trinh (IT), Do hoa 2D",
-      "content_search": "...",
-      "upgrade": {
-        "ram": "Co ho tro nang cap",
-        "ssd": "Co the thay the/nang cap SSD"
-      }
-    }
-  ],
-  "assistant_message": "Tom tat cau hinh..."
+  "assistant_message": "...nội dung tư vấn từ AI..."
 }
 ```
 
-## 8. Chay test
+Các mã lỗi chính:
 
-Chay test unit:
+- `400`: query rỗng.
+- `500`: lỗi embedding / lỗi Qdrant / lỗi xử lý nội bộ.
+
+## 7. Luồng xử lý (end-to-end)
+
+1. Router nhận request tại `src/routers/chat.py`.
+2. `advise_laptop()` trong `src/services/laptop_advisor.py` phân tích query:
+   - Parse ngân sách (`25tr`, `25 triệu`, số VND).
+   - Nhận diện intent gaming / AI.
+3. Tạo embedding với Gemini.
+4. Query Qdrant collection `laptops`:
+   - `limit=32` với query gaming/AI.
+   - `limit=16` với query thường.
+5. Lọc kết quả theo brand, budget, loại GPU.
+6. Tạo prompt từ:
+   - Context sản phẩm từ Qdrant.
+   - Budget context.
+   - Rule trong `guidelines/compact_rules.md`.
+7. Gọi Gemini sinh tư vấn và trả về `assistant_message`.
+
+## 8. Rule nghiệp vụ nổi bật
+
+- AI/training: chỉ ưu tiên máy có NVIDIA GPU.
+- Gaming: ưu tiên máy có card rời.
+- Mức vượt ngân sách cho phép: tối đa 2.000.000đ.
+- Nếu có nêu thương hiệu cụ thể (ASUS, Lenovo, Dell, ...), hệ thống ưu tiên lọc theo brand trước.
+
+## 9. Chạy test
+
+Chạy test logic payload/filter:
 
 ```bash
-python -m unittest tests/test_response_payload.py
+python -m unittest tests.test_response_payload
 ```
 
-Chay test request thu cong:
+Chạy script test endpoint bằng TestClient:
 
 ```bash
 python tests/test_chat_response.py
 ```
 
-## 9. Cau truc thu muc nhanh
+## 10. Cấu trúc thư mục chính
 
 ```text
 src/
   main.py
-  core/config.py
-  routers/chat.py
-  schemas/chat.py
-  services/laptop_advisor.py
-data.py
-import_to_db.py
-import_to_qdrant.py
+  core/
+    config.py
+  routers/
+    chat.py
+  schemas/
+    chat.py
+  services/
+    laptop_advisor.py
+    laptop_ai.py
+    laptop_matching.py
+    laptop_prompts.py
+    laptop_recommendation.py
+guidelines/
+  compact_rules.md
 tests/
   test_chat_response.py
   test_response_payload.py
 ```
 
-## 10. Loi thuong gap
+## 11. Lưu ý vận hành
 
-- Loi `GOOGLE_API_KEY` rong:
-  - Kiem tra file `.env` da co key hop le.
-- Loi ket noi DB/Qdrant:
-  - Kiem tra `DB_URL`, `QDRANT_URL`, `QDRANT_API_KEY`.
-- Khong tra ve goi y:
-  - Dam bao da chay `import_to_db.py` va `import_to_qdrant.py` sau khi co du lieu.
-- Loi doc excel:
-  - Dam bao da cai `openpyxl` va file excel nam dung duong dan `data/Laptop_GearVN_Dataset.xlsx`.
-
-## 11. Cach hoat dong cua du an (end-to-end)
-
-Duoi day la luong xu ly khi frontend goi API `POST /chat/`:
-
-1. Nhan request tu nguoi dung
-
-- `src/routers/chat.py` nhan body theo schema `QueryRequest`.
-- Neu `query` rong, API tra `400`.
-
-2. Trich xuat ngan sach tu cau hoi
-
-- `advise_laptop()` trong `src/services/laptop_advisor.py` phan tich chuoi query.
-- Ho tro cac dang nhu `25 trieu`, `25tr`, hoac so VND truc tiep.
-
-3. Tao embedding cho query
-
-- Goi Gemini embedding model `models/gemini-embedding-001`.
-- Tra ve vector 768 chieu de tim kiem semantic.
-
-4. Truy van Qdrant de lay ung vien
-
-- Query collection `laptops` voi `limit=16`.
-- Lay danh sach cac laptop gan nghia nhat voi nhu cau.
-
-5. Loc theo ngan sach
-
-- Neu co ngan sach: uu tien may <= budget.
-- Cho phep toi da 1 may vuot budget, nhung khong qua 1.000.000d.
-- Cat ket qua cuoi cung toi da 4 goi y.
-
-6. Chuan hoa payload recommendation
-
-- Trich cac truong quan trong: `cpu`, `gpu`, `ram`, `ssd`, `screen`, `price`, `link`.
-- Suy luan `generation` CPU (Intel the he xx, Ryzen series, Apple Silicon).
-- Neu du lieu thieu, bo sung bang cach parse tu `content_search`.
-
-7. Tao prompt tu van cho Gemini
-
-- Gom 4 phan: kho hang (context), rang buoc ngan sach, cam nang (`guidelines/hardware_benchmark.md`), va cau hoi khach hang.
-- Prompt bat buoc AI:
-  - Khong duoc bia may ngoai kho.
-  - Giai thich ly do chon may theo nhu cau.
-  - Trinh bay ro ten may, CPU, GPU, RAM, SSD, gia, link, goi y nang cap.
-
-8. Sinh cau tra loi va tra ve API response
-
-- Gemini `models/gemini-3-flash-preview` sinh `assistant_message`.
-- API tra JSON theo `QueryResponse` gom:
-  - `summary`: tom tat ket qua.
-  - `recommendations`: danh sach may co cau truc de frontend render.
-  - `assistant_message`: doan tu van tu AI.
-
-### Tom tat kien truc
-
-- Entry point API: `src/main.py`
-- Router chat: `src/routers/chat.py`
-- Business + RAG orchestration: `src/services/laptop_advisor.py`
-- Schema request/response: `src/schemas/chat.py`
-- Rule nghiep vu: `guidelines/hardware_benchmark.md`
-
-### So do luong nhanh
-
-```text
-User/Frontend
-    -> POST /chat/
-    -> FastAPI Router
-    -> advise_laptop()
-    -> Gemini Embedding
-    -> Qdrant Search
-    -> Budget Filter + Payload Builder
-    -> Gemini Generation (advice text)
-    -> JSON Response (summary + recommendations + assistant_message)
-```
+- Cần đảm bảo Qdrant đã có collection `laptops` với payload sản phẩm hợp lệ.
+- Nếu thiếu `GOOGLE_API_KEY` hoặc key không hợp lệ, luồng gọi Gemini sẽ lỗi.
+- Nếu không có dữ liệu phù hợp, API vẫn trả `200` nhưng nội dung trong `assistant_message` sẽ là thông báo không tìm thấy máy phù hợp.
