@@ -199,13 +199,37 @@ def filter_results_by_budget(search_results: list, budget_vnd: int | None, max_i
     return selected[:max_items]
 
 
+def extract_brand_from_message(user_message: str) -> str | None:
+    """extract brand from user message (Lenovo, ASUS, MSI, Dell, HP, etc)"""
+    brands = ["lenovo", "asus", "msi", "dell", "hp", "acer", "gigabyte", "razer", "alienware", "macbook", "apple"]
+    message_lower = user_message.lower()
+    for brand in brands:
+        if brand in message_lower:
+            return brand.upper()
+    return None
+
+
 def filter_results_for_query(search_results: list, user_message: str, budget_vnd: int | None, max_items: int = 4) -> list:
+    # 1. Filter theo brand nếu user yêu cầu
+    try:
+        requested_brand = extract_brand_from_message(user_message)
+        if requested_brand:
+            brand_filtered = [hit for hit in search_results
+                             if requested_brand in (hit.payload.get("brand") or "").upper()]
+            if brand_filtered:
+                search_results = brand_filtered
+                print(f"✓ Filtered by brand: {requested_brand} ({len(brand_filtered)} results)")
+            else:
+                print(f"⚠️ Brand '{requested_brand}' not found, using all results")
+    except Exception as e:
+        print(f"⚠️ Brand filter error: {e}, continuing...")
+
     if is_ai_training_query(user_message):
-        # Lọc ra máy tính chỉ có NVIDIA (VRAM > 0)
+        # Filter NVIDIA (VRAM > 0)
         nvidia_results = [hit for hit in search_results if get_nvidia_vram_score(hit.payload) > 0]
-        # Lọc theo ngân sách
-        filtered = filter_results_by_budget(nvidia_results, budget_vnd, max_items=10) # Lấy nhiều một chút để re-rank
-        # Sắp xếp lại dựa vào điểm VRAM (ưu tiên card cao - descending)
+        # Filter by budget and sort by VRAM score (descending)
+        filtered = filter_results_by_budget(nvidia_results, budget_vnd, max_items=10)
+        # Sort by VRAM score (descending)
         filtered.sort(key=lambda hit: get_nvidia_vram_score(hit.payload), reverse=True)
         return filtered[:max_items]
 

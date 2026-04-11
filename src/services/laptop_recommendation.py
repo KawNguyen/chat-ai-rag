@@ -2,7 +2,6 @@ import re
 
 from src.services.laptop_matching import classify_gpu_type, get_nvidia_vram_score
 
-
 def infer_cpu_generation(cpu_text: str) -> str:
     cpu_upper = cpu_text.upper()
 
@@ -29,26 +28,17 @@ def infer_cpu_generation(cpu_text: str) -> str:
 
 
 def build_config_summary(payload: dict) -> str:
-    cpu_generation = infer_cpu_generation(payload.get("cpu", ""))
-    content_search = payload.get("content_search", "N/A")
-    if len(content_search) > 500:
-        content_search = content_search[:500].rstrip() + "..."
-        
+    """Build compact config summary (tối ưu token)"""
     gpu_info = payload.get('gpu', 'N/A')
     vram_score = get_nvidia_vram_score(payload)
     if vram_score > 0:
-        gpu_info += f" (~{vram_score}GB VRAM)"
-        
+        gpu_info += f" ({vram_score}GB)"
+
     return (
-        f"- Tên máy: {payload.get('name', 'N/A')}\n"
-        f"- Thế hệ: {cpu_generation}\n"
-        f"- CPU: {payload.get('cpu', 'N/A')}\n"
-        f"- GPU: {gpu_info}\n"
-        f"- RAM: {payload.get('ram', 'N/A')}\n"
-        f"- SSD: {payload.get('ssd', 'N/A')}\n"
-        f"- Giá: {payload.get('price', 'N/A')}\n"
-        f"- Link: {payload.get('link', 'N/A')}\n"
-        f"- Đặc tả thêm: {content_search}"
+        f"[{payload.get('name', 'N/A')}] "
+        f"{payload.get('cpu', 'N/A')} | {gpu_info} | "
+        f"{payload.get('ram', 'N/A')} | {payload.get('ssd', 'N/A')} | "
+        f"Giá: {payload.get('price', 'N/A')} | {payload.get('link', 'N/A')}"
     )
 
 
