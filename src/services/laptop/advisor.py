@@ -1,16 +1,16 @@
 from qdrant_client import QdrantClient
 
 from src.core.config import QDRANT_API_KEY, QDRANT_URL
-from src.services.laptop_ai import generate_advice, get_embedding
-from src.services.laptop_matching import (
+from src.services.laptop.ai import generate_advice, get_embedding
+from src.services.laptop.matching import (
     filter_results_for_query,
     format_vnd,
     is_gaming_query,
     is_ai_training_query,
     parse_budget_from_message,
 )
-from src.services.laptop_prompts import build_advice_prompt, get_compact_guidelines
-from src.services.laptop_recommendation import build_config_summary
+from src.services.laptop.prompts import build_advice_prompt, get_compact_guidelines
+from src.services.laptop.recommendation import build_config_summary
 
 qdrant = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
 COLLECTION_NAME = "laptops"

@@ -1,6 +1,6 @@
 import re
 
-from src.services.laptop_matching import classify_gpu_type, get_nvidia_vram_score
+from src.services.laptop.matching import classify_gpu_type, get_nvidia_vram_score
 
 def infer_cpu_generation(cpu_text: str) -> str:
     cpu_upper = cpu_text.upper()

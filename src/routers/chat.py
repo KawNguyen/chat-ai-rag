@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from src.schemas.chat import QueryRequest, QueryResponse
-from src.services.laptop_advisor import advise_laptop
+from src.services.laptop import advise_laptop
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
 

@@ -1,8 +1,8 @@
 import unittest
 
-from src.services.laptop_matching import classify_gpu_type, filter_results_for_query, is_gaming_query, parse_budget_from_message
-from src.services.laptop_recommendation import extract_spec_from_content
-from src.services.laptop_recommendation import build_recommendation
+from src.services.laptop.matching import classify_gpu_type, filter_results_for_query, is_gaming_query, parse_budget_from_message
+from src.services.laptop.recommendation import extract_spec_from_content
+from src.services.laptop.recommendation import build_recommendation
 
 
 SAMPLE_CONTENT_SEARCH = """
