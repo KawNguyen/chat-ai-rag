@@ -25,7 +25,6 @@ Danh sach duoc khai bao trong `requirements.txt`:
 - `pandas`: Doc/xu ly du lieu bang va Excel.
 - `openpyxl`: Engine doc/ghi file `.xlsx` cho pandas.
 - `requests`: Crawl du lieu san pham tu website.
-- `llama-index`, `llama-index-core`, `llama-index-llms-gemini`, `llama-index-embeddings-huggingface`, `llama-index-vector-stores-qdrant`: Da cai dat trong project de ho tro cac luong RAG mo rong.
 
 ## 3. Yeu cau he thong
 
@@ -195,3 +194,77 @@ tests/
   - Dam bao da chay `import_to_db.py` va `import_to_qdrant.py` sau khi co du lieu.
 - Loi doc excel:
   - Dam bao da cai `openpyxl` va file excel nam dung duong dan `data/Laptop_GearVN_Dataset.xlsx`.
+
+## 11. Cach hoat dong cua du an (end-to-end)
+
+Duoi day la luong xu ly khi frontend goi API `POST /chat/`:
+
+1. Nhan request tu nguoi dung
+
+- `src/routers/chat.py` nhan body theo schema `QueryRequest`.
+- Neu `query` rong, API tra `400`.
+
+2. Trich xuat ngan sach tu cau hoi
+
+- `advise_laptop()` trong `src/services/laptop_advisor.py` phan tich chuoi query.
+- Ho tro cac dang nhu `25 trieu`, `25tr`, hoac so VND truc tiep.
+
+3. Tao embedding cho query
+
+- Goi Gemini embedding model `models/gemini-embedding-001`.
+- Tra ve vector 768 chieu de tim kiem semantic.
+
+4. Truy van Qdrant de lay ung vien
+
+- Query collection `laptops` voi `limit=16`.
+- Lay danh sach cac laptop gan nghia nhat voi nhu cau.
+
+5. Loc theo ngan sach
+
+- Neu co ngan sach: uu tien may <= budget.
+- Cho phep toi da 1 may vuot budget, nhung khong qua 1.000.000d.
+- Cat ket qua cuoi cung toi da 4 goi y.
+
+6. Chuan hoa payload recommendation
+
+- Trich cac truong quan trong: `cpu`, `gpu`, `ram`, `ssd`, `screen`, `price`, `link`.
+- Suy luan `generation` CPU (Intel the he xx, Ryzen series, Apple Silicon).
+- Neu du lieu thieu, bo sung bang cach parse tu `content_search`.
+
+7. Tao prompt tu van cho Gemini
+
+- Gom 4 phan: kho hang (context), rang buoc ngan sach, cam nang (`guidelines/hardware_benchmark.md`), va cau hoi khach hang.
+- Prompt bat buoc AI:
+  - Khong duoc bia may ngoai kho.
+  - Giai thich ly do chon may theo nhu cau.
+  - Trinh bay ro ten may, CPU, GPU, RAM, SSD, gia, link, goi y nang cap.
+
+8. Sinh cau tra loi va tra ve API response
+
+- Gemini `models/gemini-3-flash-preview` sinh `assistant_message`.
+- API tra JSON theo `QueryResponse` gom:
+  - `summary`: tom tat ket qua.
+  - `recommendations`: danh sach may co cau truc de frontend render.
+  - `assistant_message`: doan tu van tu AI.
+
+### Tom tat kien truc
+
+- Entry point API: `src/main.py`
+- Router chat: `src/routers/chat.py`
+- Business + RAG orchestration: `src/services/laptop_advisor.py`
+- Schema request/response: `src/schemas/chat.py`
+- Rule nghiep vu: `guidelines/hardware_benchmark.md`
+
+### So do luong nhanh
+
+```text
+User/Frontend
+    -> POST /chat/
+    -> FastAPI Router
+    -> advise_laptop()
+    -> Gemini Embedding
+    -> Qdrant Search
+    -> Budget Filter + Payload Builder
+    -> Gemini Generation (advice text)
+    -> JSON Response (summary + recommendations + assistant_message)
+```

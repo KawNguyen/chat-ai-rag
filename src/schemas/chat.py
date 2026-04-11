@@ -15,6 +15,7 @@ class LaptopRecommendation(BaseModel):
     generation: str
     cpu: str
     gpu: str
+    gpu_type: str
     ram: str
     ssd: str
     screen: str
@@ -25,6 +26,4 @@ class LaptopRecommendation(BaseModel):
     upgrade: LaptopUpgrade
 
 class QueryResponse(BaseModel):
-    summary: str
-    recommendations: List[LaptopRecommendation]
     assistant_message: str
