@@ -47,5 +47,5 @@ def build_advice_prompt(context_str: str, budget_context: str, guidelines: str, 
 {user_message}
 
 Trả lời bằng Tiếng Việt thân thiện, tư vấn máy PHẢI CÓ trong kho, kèm CPU/GPU/RAM/SSD/Giá/Link.
-Tuân thủ các Rules: AI=NVIDIA GPU, Gaming=Card rời, vượt budget max 2 triệu.
+Tuân thủ các Rules: AI=NVIDIA GPU; game nặng=card rời, game nhẹ/eSports (TFT, LMHT)=onboard mạnh chấp nhận được; vượt budget max 2 triệu.
 """

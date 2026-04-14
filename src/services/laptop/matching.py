@@ -15,6 +15,17 @@ GAMING_QUERY_KEYWORDS = (
     "pubg",
     "fps",
 )
+
+LIGHT_GAMING_KEYWORDS = (
+    "tft",
+    "teamfight tactics",
+    "dtcl",
+    "đấu trường chân lý",
+    "dau truong chan ly",
+    "liên minh huyền thoại",
+    "lien minh huyen thoai",
+    "lmht",
+)
 AI_TRAINING_KEYWORDS = (
     "machine learning",
     "deep learning",
@@ -80,6 +91,11 @@ def parse_budget_from_message(user_message: str) -> int | None:
 def is_gaming_query(user_message: str) -> bool:
     message = user_message.lower()
     return any(keyword in message for keyword in GAMING_QUERY_KEYWORDS)
+
+
+def is_light_gaming_query(user_message: str) -> bool:
+    message = user_message.lower()
+    return any(keyword in message for keyword in LIGHT_GAMING_KEYWORDS)
 
 
 def is_ai_training_query(user_message: str) -> bool:
@@ -235,7 +251,7 @@ def filter_results_for_query(search_results: list, user_message: str, budget_vnd
 
     filtered_results = filter_results_by_budget(search_results, budget_vnd, max_items=max_items)
 
-    if is_gaming_query(user_message):
+    if is_gaming_query(user_message) and not is_light_gaming_query(user_message):
         gaming_results = [hit for hit in filtered_results if has_dedicated_gpu(hit.payload)]
         if gaming_results:
             return gaming_results[:max_items]

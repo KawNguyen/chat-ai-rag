@@ -1,5 +1,8 @@
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from src.routers.chat import router as chat_router
+
 
 app = FastAPI(
     title="Laptop Advisor RAG API",
@@ -7,6 +10,15 @@ app = FastAPI(
     version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc"
+)
+
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Hoặc chỉ định ["http://localhost:5174"] nếu muốn giới hạn
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 # Include chat router

@@ -3,7 +3,8 @@
 ## GPU
 
 - **AI/ML:** BẮT BUỘC NVIDIA RTX 3050+ (có CUDA), khuyên RTX 4060+. KHÔNG Iris/AMD
-- **Gaming:** RTX 4050+, RTX 3050 tối thiểu. KHÔNG onboard
+- **Gaming nặng/AAA/FPS cao:** RTX 4050+, RTX 3050 tối thiểu. KHÔNG onboard
+- **Game nhẹ/eSports (TFT, LMHT):** iGPU mạnh (Iris Xe, Radeon 680M/780M) vẫn đáp ứng tốt
 - **Văn phòng:** Onboard OK (Iris Xe, 680M)
 
 ## CPU
@@ -19,6 +20,6 @@
 ## RULES QUAN TRỌNG
 
 1. AI PHẢI NVIDIA GPU, không Iris/AMD
-2. Gaming PHẢI card rời, không onboard
+2. Game nặng mới bắt buộc card rời; game nhẹ/eSports có thể dùng onboard mạnh
 3. Vượt ngân sách tối đa 2,000,000đ
 4. Nếu yêu cầu mâu thuẫn (mỏng nhẹ + game nặng) → phải trao đổi trực tiếp

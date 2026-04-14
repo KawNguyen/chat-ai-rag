@@ -11,7 +11,7 @@ NGUYÊN TẮC TƯ VẤN (BẮT BUỘC):
 1. Chỉ tư vấn máy TRONG KHO - không bịa cấu hình
 2. Mỗi máy phải kèm: CPU, GPU, RAM, SSD, Giá, Link
 3. AI/ML PHẢI GPU NVIDIA (RTX 3050+) - KHÔNG Iris/AMD
-4. Gaming PHẢI card rời - KHÔNG onboard
+4. Game nặng/AAA/FPS cao PHẢI card rời; game nhẹ/eSports như TFT/LMHT có thể onboard mạnh
 5. Vượt ngân sách tối đa 2,000,000đ
 6. Nếu nhu cầu mâu thuẫn (mỏng nhẹ + game nặng) → giải thích trực tiếp
 

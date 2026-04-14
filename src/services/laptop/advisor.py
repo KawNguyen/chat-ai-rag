@@ -76,7 +76,22 @@ def advise_laptop(user_message: str) -> dict:
             "assistant_message": "Xin lỗi, hiện tại kho hàng không có sản phẩm nào phù hợp với bạn.",
         }
 
-    # 3. Create context string from search results
+    # 3. Build short, compact response for AI/ML queries
+    if ai_query:
+        # Lấy tối đa 2 mẫu đầu tiên
+        short_lines = []
+        for idx, hit in enumerate(search_results[:2]):
+            payload = hit.payload
+            config = build_config_summary(payload)
+            short_lines.append(f"{idx+1}. {config}")
+        short_response = (
+            "Lap24 tư vấn laptop AI/ML tầm 60 triệu:\n\n"
+            "Ưu tiên GPU NVIDIA VRAM lớn, nhiều nhân CUDA. Hai lựa chọn tốt nhất hiện có:\n\n"
+            + "\n".join(short_lines)
+        )
+        return {"assistant_message": short_response}
+
+    # 4. (Giữ nguyên cho các nhu cầu khác)
     print("\n📋 Building context...")
     context_str = ""
     for idx, hit in enumerate(search_results):
@@ -85,7 +100,7 @@ def advise_laptop(user_message: str) -> dict:
         context_str += f"{idx+1}. {config}\n"
     print(f"✓ Context ready ({len(context_str)} chars)")
 
-    # 4. Load guidelines
+    # 5. Load guidelines
     print("\n📖 Loading guidelines...")
     guidelines = get_compact_guidelines()
     budget_context = (
@@ -95,7 +110,7 @@ def advise_laptop(user_message: str) -> dict:
     )
     print(f"✓ Guidelines ready ({len(guidelines)} chars)")
 
-    # 5. Build optimized prompt
+    # 6. Build optimized prompt
     print("\n🎯 Building prompt...")
     prompt = build_advice_prompt(
         context_str,
@@ -108,7 +123,7 @@ def advise_laptop(user_message: str) -> dict:
     )
     print(f"✓ Prompt ready ({len(prompt)} chars)")
 
-    # 6. Send prompt to Gemini to generate advice
+    # 7. Send prompt to Gemini to generate advice
     print("\n⏳ Calling Gemini API...")
     advice_text = generate_advice(prompt)
     print(f"✓ Response received ({len(advice_text)} chars)")

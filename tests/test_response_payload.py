@@ -1,6 +1,12 @@
 import unittest
 
-from src.services.laptop.matching import classify_gpu_type, filter_results_for_query, is_gaming_query, parse_budget_from_message
+from src.services.laptop.matching import (
+    classify_gpu_type,
+    filter_results_for_query,
+    is_gaming_query,
+    is_light_gaming_query,
+    parse_budget_from_message,
+)
 from src.services.laptop.recommendation import extract_spec_from_content
 from src.services.laptop.recommendation import build_recommendation
 
@@ -33,6 +39,11 @@ class ResponsePayloadTest(unittest.TestCase):
         self.assertTrue(is_gaming_query("tôi muốn mua 1 máy chơi cs2 trên 200 fps, budget khoảng 25 triệu"))
         self.assertTrue(is_gaming_query("cần laptop gaming cho valorant"))
         self.assertFalse(is_gaming_query("cần laptop văn phòng, pin tốt"))
+
+    def test_is_light_gaming_query(self) -> None:
+        self.assertTrue(is_light_gaming_query("20 triệu đánh cờ tft"))
+        self.assertTrue(is_light_gaming_query("cần máy chơi LMHT, ngân sách 15tr"))
+        self.assertFalse(is_light_gaming_query("chơi cs2 200 fps"))
 
     def test_extract_spec_from_content(self) -> None:
         self.assertEqual(
@@ -117,6 +128,34 @@ class ResponsePayloadTest(unittest.TestCase):
 
         self.assertEqual(len(filtered), 1)
         self.assertEqual(filtered[0].payload["gpu"], "NVIDIA GeForce RTX 4060")
+
+    def test_filter_results_for_query_allows_integrated_gpu_for_light_gaming(self) -> None:
+        class DummyHit:
+            def __init__(self, payload: dict) -> None:
+                self.payload = payload
+
+        light_gaming_query = "20 triệu đánh cờ tft"
+        hits = [
+            DummyHit(
+                {
+                    "gpu": "Intel Iris Xe Graphics",
+                    "price": "19.990.000đ",
+                    "content_search": "Card đồ hoạ GPU: Intel Iris Xe Graphics",
+                }
+            ),
+            DummyHit(
+                {
+                    "gpu": "NVIDIA GeForce RTX 4060",
+                    "price": "21.990.000đ",
+                    "content_search": "Card đồ hoạ GPU: NVIDIA GeForce RTX 4060",
+                }
+            ),
+        ]
+
+        filtered = filter_results_for_query(hits, light_gaming_query, 20_000_000, max_items=4)
+
+        self.assertEqual(len(filtered), 2)
+        self.assertEqual(filtered[0].payload["gpu"], "Intel Iris Xe Graphics")
 
 
 if __name__ == "__main__":
