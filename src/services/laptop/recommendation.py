@@ -38,7 +38,7 @@ def build_config_summary(payload: dict) -> str:
         f"[{payload.get('name', 'N/A')}] "
         f"{payload.get('cpu', 'N/A')} | {gpu_info} | "
         f"{payload.get('ram', 'N/A')} | {payload.get('ssd', 'N/A')} | "
-        f"Giá: {payload.get('price', 'N/A')} | {payload.get('link', 'N/A')}"
+        f"Giá: {payload.get('price', 'N/A')}"
     )
 
 
@@ -117,7 +117,6 @@ def build_recommendation(payload: dict, rank: int) -> dict:
         "ram": ram_value,
         "ssd": ssd_value,
         "price": payload.get("price", "N/A"),
-        "link": payload.get("link", "N/A"),
         "usage": usage_value,
         "screen": screen_value,
         "content_search": content_search or "N/A",
